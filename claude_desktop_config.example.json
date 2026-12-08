@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "notes-and-github": {
+      "command": "/Users/siddhantk16/mcp-agent/.venv/bin/python",
+      "args": [
+        "/Users/siddhantk16/mcp-agent/server.py"
+      ]
+    }
+  }
+}

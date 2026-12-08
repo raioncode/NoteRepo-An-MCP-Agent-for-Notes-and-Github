@@ -1,0 +1,15 @@
+{"id": 1, "question": "What does my note on RAG say about chunk size?", "tool": "search_notes", "expected_terms": ["500", "75"]}
+{"id": 2, "question": "Why use TF-IDF according to my recommendations note?", "tool": "search_notes", "expected_terms": ["common", "distinctive"]}
+{"id": 3, "question": "How does my SQL note count unique orders?", "tool": "search_notes", "expected_terms": ["COUNT(DISTINCT order_id)"]}
+{"id": 4, "question": "How does my evaluation note define recall?", "tool": "search_notes", "expected_terms": ["actual positive"]}
+{"id": 5, "question": "When does my PCA note suggest standardization?", "tool": "search_notes", "expected_terms": ["units"]}
+{"id": 6, "question": "Where should stdio logs go according to my MCP note?", "tool": "search_notes", "expected_terms": ["stderr"]}
+{"id": 7, "question": "What should my Flask app validate before prediction?", "tool": "search_notes", "expected_terms": ["input"]}
+{"id": 8, "question": "What does my vector search note say cosine similarity compares?", "tool": "search_notes", "expected_terms": ["direction"]}
+{"id": 9, "question": "Summarise the README of rasbt/LLMs-from-scratch.", "tool": "read_github_file", "expected_terms": ["from scratch", "large language model"]}
+{"id": 10, "question": "Read python/cpython's README.rst. What programming language does it describe?", "tool": "read_github_file", "expected_terms": ["Python"]}
+{"id": 11, "question": "Read psf/requests' LICENSE. What license is named?", "tool": "read_github_file", "expected_terms": ["Apache", "2.0"]}
+{"id": 12, "question": "Read the README.md in pallets/flask. What is Flask?", "tool": "read_github_file", "expected_terms": ["web", "WSGI"]}
+{"id": 13, "question": "According to the README.md in tiangolo/fastapi, what is FastAPI used for?", "tool": "read_github_file", "expected_terms": ["APIs", "Python"]}
+{"id": 14, "question": "Check pandas-dev/pandas README.md. What kind of work is pandas designed for?", "tool": "read_github_file", "expected_terms": ["data", "analysis"]}
+{"id": 15, "question": "Read README.md in encode/httpx. What kind of Python client is HTTPX?", "tool": "read_github_file", "expected_terms": ["HTTP", "Python"]}
