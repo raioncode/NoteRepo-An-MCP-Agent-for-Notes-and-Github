@@ -1,69 +1,98 @@
-# Notes and GitHub MCP Server
+# Notes & GitHub MCP Server
 
-This project demonstrates the core idea of the **Model Context Protocol (MCP)**: build a tool server once, then use it from different AI clients without changing the server code.
+<p align="center">
+  <strong>One local MCP server. Three useful tools. Multiple AI clients.</strong>
+</p>
 
-In this project, the same `server.py` works in both MCP Inspector and Claude Desktop.
+<p align="center">
+  <a href="https://www.python.org/"><img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white" alt="Python 3.10+"></a>
+  <a href="https://modelcontextprotocol.io/"><img src="https://img.shields.io/badge/Protocol-MCP-6E56CF" alt="Model Context Protocol"></a>
+  <img src="https://img.shields.io/badge/Transport-stdio-2EA44F" alt="stdio transport">
+  <img src="https://img.shields.io/badge/Status-Demo%20complete-00A67E" alt="Demo complete">
+</p>
 
-## What we built
+This beginner-friendly project shows how to build a local **Model Context Protocol (MCP)** server once and use it from different AI clients - MCP Inspector, Claude Desktop, and an optional Python agent.
 
-We created a small local MCP server called `notes-and-github`. It exposes three tools:
+## Why this project exists
 
-| Tool | What it does |
-| --- | --- |
-| `search_notes(query)` | Searches the Markdown files in `notes/` and returns matching lines with their filenames. |
-| `write_note(filename, content)` | Creates a new Markdown file in `notes/`, without overwriting an existing note. |
-| `read_github_file(repo, path="README.md")` | Reads up to 6,000 characters from a public file in a GitHub repository. |
+An AI chat application does not automatically know about your files or have the ability to fetch a GitHub README. MCP gives the AI a safe, structured way to ask a separate local program for those abilities.
 
-The `notes/` folder contains eight sample notes about RAG, MCP, SQL, Flask, PCA, recommendations, vector search, and evaluation.
+This project gives an AI three focused tools:
 
-## How it works
+| Tool | Purpose | Example question |
+| --- | --- | --- |
+| `search_notes(query)` | Search local Markdown notes. | “What does my RAG note say about chunk size?” |
+| `read_github_file(repo, path)` | Read a public file from GitHub. | “Summarise `rasbt/LLMs-from-scratch`.” |
+| `write_note(filename, content)` | Create a new Markdown note safely. | “Create a note explaining MCP.” |
 
-```text
-MCP Inspector or Claude Desktop
-              |
-              | starts the same local server
-              v
-          server.py
-          /       \
-         v         v
-   notes/*.md    Public GitHub files
+## Architecture
+
+```mermaid
+flowchart TD
+    U[You ask a question] --> C{AI client}
+    C -->|MCP tool call| S[server.py<br/>notes-and-github]
+    S --> N[notes/*.md]
+    S --> G[Public GitHub files]
+    S --> W[New Markdown notes]
+    N --> S
+    G --> S
+    W --> S
+    S -->|Tool result| C
+    C --> A[Helpful final answer]
 ```
 
-`server.py` uses the stdio transport. It runs locally on the Mac and communicates with the AI application through standard input/output. It is not a public website or cloud deployment.
+`server.py` uses MCP's **stdio transport**. It runs privately on your Mac; Claude Desktop starts it when required. Nothing is deployed to the public internet.
 
-## Technology used
+## What you will learn
 
-- Python 3
-- `mcp` / FastMCP for the MCP server and client connection
-- `httpx` to fetch public GitHub files
-- MCP Inspector to test tools manually
-- Claude Desktop to prove that another MCP client can use the same server
-- Optional: OpenAI Python SDK for `agent.py`, the terminal AI agent
+- What an MCP server, client, and tool are
+- How Python functions become AI-callable tools
+- How to test MCP tools before involving an AI model
+- How one server can work in both MCP Inspector and Claude Desktop
+- How to limit a writing tool so it cannot overwrite notes or write outside its folder
 
-## Setup
+## Project structure
 
-From the project folder:
+```text
+.
+├── server.py                         # MCP server and three tools
+├── agent.py                          # Optional OpenAI-powered MCP client
+├── notes/                            # Local Markdown knowledge base
+├── tasks.jsonl                       # Optional evaluation questions
+├── evaluate.py                       # Optional agent evaluation script
+├── README.md                         # This guide
+├── output/pdf/                       # Detailed beginner PDF guide
+└── requirements.txt                  # Python dependencies
+```
+
+## Quick start
+
+### 1. Set up Python
 
 ```sh
-cd /Users/siddhantk16/mcp-agent
+git clone https://github.com/raioncode/NoteRepo-An-MCP-Agent-for-Notes-and-Github.git
+cd NoteRepo-An-MCP-Agent-for-Notes-and-Github
+
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-## Testing with MCP Inspector
-
-Start Inspector:
+### 2. Open MCP Inspector
 
 ```sh
 CLIENT_PORT=6280 MCP_SANDBOX_PORT=6281 MCP_APP_ORIGIN_PORT=6282 mcp dev server.py
 ```
 
-Open `http://127.0.0.1:6280`, connect to the server, and open the **Tools** tab.
+Then open [http://127.0.0.1:6280](http://127.0.0.1:6280), connect to the server, and open the **Tools** tab.
 
-### Test 1: Search local notes
+> Inspector is the testing workbench. You only need it to verify tools manually; Claude Desktop launches the server itself later.
 
-Choose `search_notes` and pass:
+## Try the tools in Inspector
+
+### Search your notes
+
+Choose `search_notes` and enter:
 
 ```json
 {
@@ -71,11 +100,11 @@ Choose `search_notes` and pass:
 }
 ```
 
-Expected result: the RAG note says to begin with **500-token chunks** and **75-token overlap**.
+Expected result: the RAG note recommends starting with **500-token chunks** and **75-token overlap**.
 
-### Test 2: Read a GitHub README
+### Read a GitHub README
 
-Choose `read_github_file` and pass:
+Choose `read_github_file` and enter:
 
 ```json
 {
@@ -84,13 +113,11 @@ Choose `read_github_file` and pass:
 }
 ```
 
-Expected result: the beginning of the public README is returned.
+Expected result: the tool returns the beginning of that public README.
 
-The two read tools were successfully tested in MCP Inspector.
+### Create a safe local note
 
-### Stretch goal: Create a note
-
-Choose `write_note` and pass:
+Choose `write_note` and enter:
 
 ```json
 {
@@ -99,11 +126,18 @@ Choose `write_note` and pass:
 }
 ```
 
-The server creates `notes/mcp-summary.md`. It accepts only simple filenames, writes only to `notes/`, rejects empty content, and never overwrites an existing note.
+This creates `notes/mcp-summary.md`.
 
-## Connecting Claude Desktop
+<details>
+<summary><strong>Why is writing safe?</strong></summary>
 
-Add this entry to the top-level `mcpServers` object in:
+`write_note` accepts only simple filenames, writes only inside `notes/`, rejects empty content, limits content to 20,000 characters, and refuses to overwrite an existing note.
+
+</details>
+
+## Connect Claude Desktop
+
+Add the following entry inside the top-level `mcpServers` object in Claude Desktop's configuration file:
 
 ```text
 ~/Library/Application Support/Claude/claude_desktop_config.json
@@ -112,17 +146,17 @@ Add this entry to the top-level `mcpServers` object in:
 ```json
 {
   "notes-and-github": {
-    "command": "/Users/siddhantk16/mcp-agent/.venv/bin/python",
+    "command": "/absolute/path/to/your/project/.venv/bin/python",
     "args": [
-      "/Users/siddhantk16/mcp-agent/server.py"
+      "/absolute/path/to/your/project/server.py"
     ]
   }
 }
 ```
 
-Quit Claude Desktop completely and reopen it. Claude then starts `server.py` automatically whenever it needs one of the tools.
+Replace both paths with your actual project path. Fully quit and reopen Claude Desktop after saving the file.
 
-These prompts were successfully tested in Claude Desktop:
+Then try these prompts:
 
 ```text
 What does my note on RAG say about chunk size?
@@ -132,43 +166,51 @@ What does my note on RAG say about chunk size?
 Summarise the README of rasbt/LLMs-from-scratch.
 ```
 
-This proves portability: Inspector and Claude Desktop both used the same `server.py` without code changes.
+```text
+Create a note named mcp-summary explaining MCP in two sentences.
+```
 
-## Optional: Run the terminal AI agent
+The same `server.py` handles every request. That is the main MCP proof: **one server, multiple clients, zero tool-code changes.**
 
-`agent.py` is an optional OpenAI-powered client. It discovers the MCP tools, lets a model select a tool, sends the tool result back to the model, and prints the final answer.
+## Optional: Python agent
 
-Set credentials first:
+`agent.py` is another MCP client. It starts the same server, discovers its tools, lets an OpenAI model choose a tool, and prints the final answer.
 
 ```sh
 export OPENAI_API_KEY="your-api-key"
 export OPENAI_MODEL="gpt-4.1-mini"
-```
 
-Then run:
-
-```sh
 python agent.py "What does my note on RAG say about chunk size?"
 ```
 
-This uses OpenAI API credits. It is not required for the MCP Inspector or Claude Desktop demonstration.
+This optional path uses OpenAI API credits. It is not needed to use MCP Inspector or Claude Desktop.
 
-## Optional: Evaluate the agent
+## Optional: evaluation
 
-`tasks.jsonl` contains 15 questions with the expected tool for each one. After configuring OpenAI credentials, run:
+The project includes 15 tool-selection tasks. After configuring OpenAI credentials, run:
 
 ```sh
 python evaluate.py > evaluation.json
 ```
 
-The report measures whether the agent selected the intended tool and whether expected answer terms appeared. This optional evaluation has not been run because no OpenAI API credentials were configured during development.
+The report checks whether the agent selected the intended tool and whether expected answer terms appeared.
 
-## Final result
+## Documentation
 
-The project is complete as a local MCP demonstration:
+- [Beginner-friendly MCP project PDF](output/pdf/mcp_project_beginner_guide.pdf)
+- [Example Claude Desktop configuration](claude_desktop_config.example.json)
 
-- Three working MCP tools
-- Eight local Markdown notes
-- Manual tests in MCP Inspector
-- Successful use from Claude Desktop
-- One shared `server.py` for multiple clients
+## Project status
+
+| Milestone | Status |
+| --- | --- |
+| Build MCP server | Complete |
+| Add local notes | Complete |
+| Test read tools in MCP Inspector | Complete |
+| Test the same server in Claude Desktop | Complete |
+| Add safe `write_note` stretch goal | Complete |
+| Run optional OpenAI evaluation | Requires API credentials |
+
+---
+
+Built as a hands-on introduction to MCP: a small, local, reusable tool server for AI applications.
