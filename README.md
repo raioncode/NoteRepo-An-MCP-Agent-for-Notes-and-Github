@@ -1,4 +1,4 @@
-# Notes & GitHub MCP Server
+# NoteRepo - An Agent for Notes and Github
 
 <p align="center">
   <strong>One local MCP server. Three useful tools. Multiple AI clients.</strong>
